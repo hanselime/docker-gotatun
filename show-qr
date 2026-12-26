@@ -1,0 +1,12 @@
+#!/bin/bash
+set -euo pipefail
+
+[[ $# -gt 0 ]] || { echo "usage: show-qr NAME..." >&2; exit 2; }
+
+for name in "$@"; do
+    [[ $name =~ ^[0-9]+$ ]] && id="peer$name" || id="peer_$name"
+    conf="/config/$id/$id.conf"
+    [[ -f $conf ]] || { echo "No such peer: $name" >&2; exit 1; }
+    echo "$name ($conf):"
+    qrencode -t ansiutf8 < "$conf"
+done

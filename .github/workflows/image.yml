@@ -1,0 +1,59 @@
+name: Image
+
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/hanselime/gotatun
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - { arch: amd64, os: ubuntu-24.04 }
+          - { arch: arm64, os: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - run: cargo test --locked --manifest-path daita/Cargo.toml
+      - run: docker build -t gotatun .
+      - name: Check that the server starts, and starts again after a restart
+        run: |
+          docker run -d --name server --cap-add NET_ADMIN --device /dev/net/tun \
+            --sysctl net.ipv4.ip_forward=1 -e SERVERURL=vpn.example.com gotatun
+          sleep 5
+          docker restart server
+          sleep 5
+          docker exec server daita status || { docker logs server; exit 1; }
+      - if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker tag gotatun "$IMAGE:${{ github.ref_name }}-${{ matrix.arch }}"
+          docker push "$IMAGE:${{ github.ref_name }}-${{ matrix.arch }}"
+
+  publish:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    permissions:
+      packages: write
+    steps:
+      - env:
+          TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          for tag in "$TAG" latest; do
+            docker buildx imagetools create -t "$IMAGE:$tag" "$IMAGE:$TAG-amd64" "$IMAGE:$TAG-arm64"
+          done

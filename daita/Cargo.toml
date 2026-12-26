@@ -1,0 +1,16 @@
+[package]
+name = "daita"
+description = "Configures a running gotatun, including DAITA"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+anyhow = "1"
+base64 = "0.22"
+# Keep in step with gotatun.
+maybenot = "2.2.2"
+maybenot-machines = "1.0.1"
+
+[profile.release]
+strip = true

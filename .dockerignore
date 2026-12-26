@@ -1,0 +1,6 @@
+*
+!daita/Cargo.toml
+!daita/Cargo.lock
+!daita/src
+!entrypoint.sh
+!show-qr
