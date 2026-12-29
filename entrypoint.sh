@@ -200,6 +200,9 @@ configure_tunnel() {
 
     add_firewall_rules iptables "$NET4.0/24"
     [[ -z $INTERNAL_SUBNET6 ]] || add_firewall_rules ip6tables "$INTERNAL_SUBNET6/64"
+
+    # Like wg-quick, replace %i with the interface name.
+    [[ -z ${POSTUP:-} ]] || bash -euo pipefail -c "${POSTUP//%i/$IFACE}" || die "POSTUP failed."
 }
 
 add_firewall_rules() {

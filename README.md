@@ -46,6 +46,7 @@ docker build -t ghcr.io/hanselime/gotatun:latest .
 | `DAITA_PEERS` | `all` | Peers that use DAITA: `all`, a list of names, or empty for none. |
 | `DAITA_MACHINES` | `breakpad` | When to send decoys. See [DAITA](#daita). |
 | `DAITA_MAX_DECOY_FRAC` | `0.5` | Largest share of packets that may be decoys, from 0 to 1. 0 means no limit. |
+| `POSTUP` | none | Commands to run once the tunnel is up. See [Custom commands](#custom-commands). |
 | `PUID`, `PGID` | none | Owner of the files in `config/`. |
 | `LOG_LEVEL` | `error` | gotatun's log level: `error`, `info`, `debug` or `trace`. |
 
@@ -96,6 +97,22 @@ Devices then need to import their config again. This gives you:
 For IPv6 only to the server, uncomment just part 3.
 
 The host needs working IPv6, and Docker 27 or newer. Older versions need a [subnet](https://docs.docker.com/reference/compose-file/networks/#ipam) for the network as well.
+
+## Custom commands
+
+`POSTUP` runs shell commands inside the container each time it starts, after the tunnel and the default firewall rules are set up. `%i` stands for the tunnel interface. For example, to keep your devices away from the server's local network:
+
+```yaml
+environment:
+  - POSTUP=iptables -I FORWARD -i %i -d 192.168.0.0/16 -j REJECT
+```
+
+- Separate several commands with `;`. If one fails, the server does not start.
+- Block traffic with `iptables -I`, not `-A`. The default rules accept everything from the tunnel, so a rule added after them has no effect.
+- With [IPv6](#ipv6) on, `iptables` rules only cover IPv4. Add matching `ip6tables` rules.
+- In `docker-compose.yml`, write `$` as `$$`.
+
+There is no `POSTDOWN`, because the firewall rules disappear with the container. Changing `POSTUP` does not regenerate any configs.
 
 ## Licenses
 
