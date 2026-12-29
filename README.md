@@ -1,10 +1,8 @@
 # docker-gotatun
 
-A WireGuard server in a container that disguises traffic patterns with DAITA (Defense Against AI-guided Traffic Analysis).
+A WireGuard server in a container, with built-in defense against traffic analysis (DAITA).
 
-A client that supports DAITA can already disguise what your device **sends**, with any WireGuard server. A stock server sends its replies undisguised, though, and downloads give away the most. This server also disguises what your device **receives**, and generates configs and QR codes with the matching DAITA settings.
-
-It runs [gotatun](https://github.com/mullvad/gotatun), Mullvad's userspace WireGuard, so it does not need the WireGuard kernel module.
+It generates configs and QR codes for your devices, and disguises traffic in both directions for clients that support DAITA. It runs [gotatun](https://github.com/mullvad/gotatun), Mullvad's userspace WireGuard, so it needs no kernel module.
 
 ## Quick start
 
